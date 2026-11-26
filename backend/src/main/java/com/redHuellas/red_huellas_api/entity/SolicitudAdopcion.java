@@ -22,6 +22,9 @@ public class SolicitudAdopcion {
     @Column(name = "id_usuario", nullable = false)
     private Integer idUsuario;
 
+    @Column(name = "id_animal")
+    private Integer idAnimal;
+
     @Column(name = "direccion", nullable = false, length = 255)
     private String direccion;
 
@@ -63,6 +66,15 @@ public class SolicitudAdopcion {
 
     public void setIdUsuario(Integer idUsuario) {
         this.idUsuario = idUsuario;
+    }
+
+
+    public Integer getIdAnimal() {
+        return idAnimal;
+    }
+
+    public void setIdAnimal(Integer idAnimal) {
+        this.idAnimal = idAnimal;
     }
 
     public String getDireccion() {

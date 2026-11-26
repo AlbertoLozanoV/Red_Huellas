@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../services/auth';
@@ -14,6 +15,8 @@ export class Encabezado {
   private auth = inject(Auth);
 
   usuario = this.auth.obtenerSesion();
+
+  menuAbierto = false;
 
   cerrarSesion(): void {
 

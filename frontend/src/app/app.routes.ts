@@ -9,6 +9,14 @@ import { CrearCuenta } from './crear-cuenta/cuenta/crear-cuenta';
 import { guestGuard } from './guards/guest-guard';
 import { Casos } from './casos/casos';
 import { Ejemplo } from './ejemplo/ejemplo';
+import { authGuard } from './guards/auth-guard';
+import { Admin } from './admin/admin';
+import { adminGuard } from './guards/admin-guard';
+import { CambiarPassword } from './cuenta/cambiar-password/cambiar-password';
+import { AvisoPrivacidad } from './cuenta/aviso-privacidad/aviso-privacidad';
+import { SolicitudesArco } from './cuenta/solicitudes-arco/solicitudes-arco';
+import { RecuperarPassword } from './cuenta/recuperar-password/recuperar-password';
+import { RestablecerPassword } from './cuenta/restablecer-password/restablecer-password';
 
 export const routes: Routes = [
 
@@ -18,10 +26,11 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
 
-  {
-    path: 'formulario-albergue',
-    component: FormCompleto1
-  },
+{
+  path: 'formulario-albergue',
+  component: FormCompleto1,
+  canActivate: [authGuard]
+},
 
   {
     path: 'formulario-reporte',
@@ -34,10 +43,11 @@ export const routes: Routes = [
     canActivate: [guestGuard]
   },
 
-  {
+{
   path: 'formulario-adopcion/:animal',
-  component: Adopcion
-  },
+  component: Adopcion,
+  canActivate: [authGuard]
+},
 
   {
     path: 'formulario-CrearCuenta',
@@ -52,5 +62,34 @@ export const routes: Routes = [
 {
   path: 'ejemplo',
   component: Ejemplo
-}
+},
+{
+  path: 'admin',
+  component: Admin,
+  canActivate: [adminGuard]
+},
+{
+  path: 'cuenta/cambiar-password',
+  component: CambiarPassword,
+  canActivate: [authGuard]
+},
+{
+  path: 'cuenta/aviso-privacidad',
+  component: AvisoPrivacidad,
+  canActivate: [authGuard]
+},
+{
+  path: 'cuenta/solicitudes-arco',
+  component: SolicitudesArco,
+  canActivate: [authGuard]
+},
+{
+  path: 'cuenta/recuperar-password',
+  component: RecuperarPassword,
+  canActivate: [guestGuard]
+},
+{
+  path: 'cuenta/restablecer-password',
+  component: RestablecerPassword
+},
 ];

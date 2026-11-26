@@ -1,7 +1,9 @@
+
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { loginInterfaz } from '../../models/loginInterfaz';
 import { Auth } from '../../services/auth';
+import { UsuarioService } from '../../services/usuario_service';
 
 @Component({
   imports: [RouterLink],
@@ -13,6 +15,7 @@ export class LoginForm {
 
   private router = inject(Router);
   private auth = inject(Auth);
+  private usuarioService = inject(UsuarioService);
 
   cargando: boolean = false;
 
@@ -25,16 +28,14 @@ export class LoginForm {
     event.preventDefault();
     event.stopPropagation();
 
-
     if (!txtEmail.trim() || !txtPass.trim()) {
       alert('Por favor, llena todos los campos antes de iniciar sesión.');
       return;
     }
 
-
     const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!formatoEmail.test(txtEmail)) {
+    if (!formatoEmail.test(txtEmail.trim())) {
       alert(
         'Por favor, ingresa un correo electrónico válido (ejemplo@correo.com).'
       );
@@ -46,29 +47,48 @@ export class LoginForm {
       pass: txtPass
     };
 
-
     this.cargando = true;
 
+    this.usuarioService.iniciarSesion({
+      correo: credenciales.email,
+      password: credenciales.pass
+    }).subscribe({
 
-    const loginCorrecto = this.auth.iniciarSesion(
-      credenciales.email,
-      credenciales.pass
-    );
+      next: (respuesta) => {
 
-    if (!loginCorrecto) {
-      this.cargando = false;
+        console.log('Inicio de sesión correcto:', respuesta);
 
-      alert('Correo o contraseña incorrectos.');
-      return;
-    }
+        this.auth.establecerSesion(respuesta);
 
-    console.log('Inicio de sesión correcto:', credenciales.email);
+        this.cargando = false;
 
+        // Redirección según el rol
+        if (Number(respuesta.idRol) === 2) {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/']);
+        }
 
-    setTimeout(() => {
-      this.cargando = false;
+      },
 
-      this.router.navigate(['']);
-    }, 1000);
+      error: (error) => {
+
+        console.error('Error al iniciar sesión:', error);
+
+        this.cargando = false;
+
+        if (error.status === 401) {
+          alert('Correo o contraseña incorrectos.');
+        }
+        else if (error.status === 0) {
+          alert('No se pudo conectar con el servidor.');
+        }
+        else {
+          alert('Ocurrió un error al iniciar sesión. Intenta nuevamente.');
+        }
+
+      }
+
+    });
   }
 }

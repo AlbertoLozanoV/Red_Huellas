@@ -17,9 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
 @RequestMapping("/api/especies")
+@CrossOrigin(origins = "https://reddehuellas.serveousercontent.com")
 public class EspecieController {
 
     private final EspecieRepository especieRepository;

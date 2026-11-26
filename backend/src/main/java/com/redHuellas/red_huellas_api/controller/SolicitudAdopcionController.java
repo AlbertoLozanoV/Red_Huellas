@@ -17,11 +17,18 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.redHuellas.red_huellas_api.projection.SolicitudAdopcionAdminProjection;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/solicitudes-adopcion")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "https://reddehuellas.serveousercontent.com")
+
 public class SolicitudAdopcionController {
 
     private final SolicitudAdopcionRepository solicitudRepository;
@@ -36,7 +43,6 @@ public class SolicitudAdopcionController {
         return solicitudRepository.findAll();
     }
 
-
     @GetMapping("/{id}")
     public SolicitudAdopcion obtenerSolicitudPorId(
             @PathVariable Integer id) {
@@ -48,7 +54,6 @@ public class SolicitudAdopcionController {
                 ));
     }
 
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SolicitudAdopcion crearSolicitud(
@@ -56,12 +61,15 @@ public class SolicitudAdopcionController {
 
         validarCamposObligatorios(solicitud);
 
-        solicitud.setIdSolicitud(null);
-
-        if (solicitud.getEstadoSolicitud() == null
-                || solicitud.getEstadoSolicitud().isBlank()) {
-            solicitud.setEstadoSolicitud("PENDIENTE");
+        if (solicitud.getIdAnimal() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Debes seleccionar un animal para adoptar"
+            );
         }
+
+        solicitud.setIdSolicitud(null);
+        solicitud.setEstadoSolicitud("PENDIENTE");
 
         return solicitudRepository.save(solicitud);
     }
@@ -80,6 +88,7 @@ public class SolicitudAdopcionController {
         validarCamposObligatorios(datos);
 
         solicitud.setIdUsuario(datos.getIdUsuario());
+        solicitud.setIdAnimal(datos.getIdAnimal());
         solicitud.setDireccion(datos.getDireccion());
         solicitud.setTieneAnimales(datos.getTieneAnimales());
         solicitud.setTipoAnimales(datos.getTipoAnimales());
@@ -94,7 +103,6 @@ public class SolicitudAdopcionController {
         return solicitudRepository.save(solicitud);
     }
 
-
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminarSolicitud(@PathVariable Integer id) {
@@ -108,7 +116,6 @@ public class SolicitudAdopcionController {
 
         solicitudRepository.deleteById(id);
     }
-
 
     private void validarCamposObligatorios(
             SolicitudAdopcion solicitud) {
@@ -127,4 +134,44 @@ public class SolicitudAdopcionController {
             );
         }
     }
+
+@GetMapping("/admin")
+public Page<SolicitudAdopcionAdminProjection> obtenerSolicitudesAdmin(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(required = false) String estado,
+        @RequestParam(required = false) String busqueda) {
+
+    if (estado != null) {
+        estado = estado.trim().toUpperCase();
+
+        if (estado.isEmpty() || estado.equals("TODAS")
+                || estado.equals("TODOS")) {
+            estado = null;
+        }
+    }
+
+    if (busqueda != null) {
+        busqueda = busqueda.trim();
+
+        if (busqueda.isEmpty()) {
+            busqueda = null;
+        }
+    }
+
+    int paginaSegura = Math.max(page, 0);
+    int tamanoSeguro = Math.max(1, Math.min(size, 50));
+
+    Pageable paginacion = PageRequest.of(
+            paginaSegura,
+            tamanoSeguro
+    );
+
+    return solicitudRepository.buscarSolicitudesAdmin(
+            estado,
+            busqueda,
+            paginacion
+    );
+}
+
 }

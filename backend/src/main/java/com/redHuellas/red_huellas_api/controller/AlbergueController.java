@@ -21,7 +21,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/albergues")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "https://reddehuellas.serveousercontent.com")
+
 public class AlbergueController {
 
     private final AlbergueRepository albergueRepository;

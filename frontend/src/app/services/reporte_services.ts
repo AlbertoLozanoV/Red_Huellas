@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class ReporteService {
 
-  private apiUrl = 'http://localhost:8080/api/reportes';
+private apiUrl = 'https://reddehuellas-api.serveousercontent.com/api/reportes';
 
   constructor(private http: HttpClient) {}
 

@@ -1,0 +1,1421 @@
+
+<div class="admin-container">
+
+  <!-- ENCABEZADO -->
+  <header class="admin-header">
+
+    <div class="brand">
+      <a href="/" class="home-button" title="Ir al inicio">
+        <span>⌂</span>
+      </a>
+
+      <h1>RED DE HUELLAS</h1>
+      <span class="admin-label">ADMINISTRACIÓN</span>
+    </div>
+
+    <div class="header-actions">
+      <div class="user-greeting">
+        <span class="status-dot"></span>
+        HOLA, {{ usuario?.nombre || 'ADMINISTRADOR' }}
+      </div>
+
+      <button class="logout-button" (click)="cerrarSesion()">
+        CERRAR SESIÓN
+      </button>
+    </div>
+
+  </header>
+
+  <!-- CONTENIDO -->
+  <main class="admin-main">
+
+    <!-- BIENVENIDA -->
+    <section class="welcome-section">
+      <div>
+        <span class="welcome-tag">PANEL DE CONTROL</span>
+        <h2>¡Bienvenido, {{ usuario?.nombre }}!</h2>
+        <p>Gestiona y supervisa las actividades de Red de Huellas.</p>
+      </div>
+
+      <div class="welcome-icon">🐾</div>
+    </section>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="admin-navigation">
+
+      @for (modulo of modulos; track modulo.nombre) {
+        <button
+          class="nav-button"
+          [class.active]="moduloActivo === modulo.nombre"
+          (click)="seleccionarModulo(modulo.nombre)">
+
+          {{ modulo.nombre }}
+
+        </button>
+      }
+
+    </nav>
+
+    <!-- DASHBOARD -->
+    @if (moduloActivo === 'Dashboard') {
+
+      <section class="dashboard-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Resumen general</h2>
+            <p>Estado actual de la plataforma.</p>
+          </div>
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <div class="stat-icon">📋</div>
+<h3>Solicitudes de adopción</h3>
+<strong>{{ estadisticas.totalAdopciones }}</strong>
+<span>Solicitudes registradas</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">🚨</div>
+            <h3>Reportes recibidos</h3>
+   <strong>{{ estadisticas.totalReportes }}</strong>
+            <span>Reportes registrados</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">🐶</div>
+            <h3>Animales registrados</h3>
+<strong>{{ estadisticas.totalAnimales }}</strong>
+            <span>Animales en la plataforma</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">👥</div>
+            <h3>Usuarios registrados</h3>
+<strong>{{ estadisticas.totalUsuarios }}</strong>
+            <span>Cuentas registradas</span>
+          </article>
+
+        </div>
+
+        <!-- INFORMACIÓN GENERAL -->
+        <div class="dashboard-bottom">
+
+          <article class="info-card">
+            <h3>Administración de Red de Huellas</h3>
+            <p>
+Desde este panel puedes gestionar los animales,
+revisar solicitudes de adopción, consultar reportes
+y supervisar las solicitudes de derechos ARCO.
+            </p>
+          </article>
+
+          <article class="info-card quick-info">
+            <h3>Accesos rápidos</h3>
+
+            <button (click)="seleccionarModulo('Animales')">
+              Gestionar animales →
+            </button>
+
+            <button (click)="seleccionarModulo('Adopciones')">
+              Revisar adopciones →
+            </button>
+
+            <button (click)="seleccionarModulo('Reportes')">
+              Consultar reportes →
+            </button>
+          </article>
+
+        </div>
+
+      </section>
+
+    }
+
+@else if (moduloActivo === 'Animales') {
+  <section class="seccion-modulo">
+
+    <div class="encabezado-modulo">
+      <div>
+        <span class="etiqueta-seccion">GESTIÓN DEL REFUGIO</span>
+        <h2>Animales</h2>
+        <p>Administra el registro de los animales disponibles en Red de Huellas.</p>
+      </div>
+
+      <button class="btn-principal" (click)="abrirFormularioAnimal()">
+        + Registrar animal
+      </button>
+    </div>
+
+    @if (mostrarFormularioAnimal) {
+      <div class="tarjeta-formulario">
+        <div class="encabezado-formulario">
+          <div>
+            <span class="etiqueta-seccion">
+              {{ modoEdicion ? 'ACTUALIZACIÓN' : 'NUEVO REGISTRO' }}
+            </span>
+            <h3>{{ modoEdicion ? 'Editar animal' : 'Registrar animal' }}</h3>
+          </div>
+
+          <button class="btn-cerrar" (click)="cerrarFormularioAnimal()">✕</button>
+        </div>
+
+        <form (ngSubmit)="guardarAnimal()" #formAnimal="ngForm">
+
+          <div class="grid-formulario">
+            <div class="campo">
+              <label for="nombreAnimal">Nombre</label>
+              <input
+                id="nombreAnimal"
+                type="text"
+                name="nombre"
+                [(ngModel)]="animalForm.nombre"
+                placeholder="Nombre del animal"
+                maxlength="80"
+                required
+              >
+            </div>
+
+            <div class="campo">
+              <label for="especieAnimal">Especie</label>
+              <select
+                id="especieAnimal"
+                name="idEspecie"
+                [(ngModel)]="animalForm.idEspecie"
+                (ngModelChange)="cambiarEspecie()"
+                required
+              >
+                <option value="">Selecciona una especie</option>
+                @for (especie of especies; track especie.idEspecie) {
+                  <option [value]="especie.idEspecie">
+                    {{ especie.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="razaAnimal">Raza</label>
+              <select
+                id="razaAnimal"
+                name="idRaza"
+                [(ngModel)]="animalForm.idRaza"
+                [disabled]="!animalForm.idEspecie || razas.length === 0"
+              >
+                <option value="">Sin especificar</option>
+                @for (raza of razas; track raza.idRaza) {
+                  <option [value]="raza.idRaza">
+                    {{ raza.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="sexoAnimal">Sexo</label>
+              <select
+                id="sexoAnimal"
+                name="sexo"
+                [(ngModel)]="animalForm.sexo"
+                required
+              >
+                <option value="">Selecciona el sexo</option>
+                <option value="Macho">Macho</option>
+                <option value="Hembra">Hembra</option>
+                <option value="Desconocido">Desconocido</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="edadAnimal">Edad aproximada (años)</label>
+              <input
+                id="edadAnimal"
+                type="number"
+                name="edadAproximada"
+                [(ngModel)]="animalForm.edadAproximada"
+                placeholder="Ej. 2"
+                min="0"
+              >
+            </div>
+
+            <div class="campo">
+              <label for="condicionAnimal">Condición</label>
+              <select
+                id="condicionAnimal"
+                name="condicion"
+                [(ngModel)]="animalForm.condicion"
+                required
+              >
+                <option value="">Selecciona una condición</option>
+                <option value="Buena">Buena</option>
+                <option value="Regular">Regular</option>
+                <option value="Mala">Mala</option>
+              </select>
+            </div>
+
+            <div class="campo campo-completo">
+              <label for="descripcionAnimal">Descripción</label>
+              <textarea
+                id="descripcionAnimal"
+                name="descripcion"
+                [(ngModel)]="animalForm.descripcion"
+                placeholder="Características, comportamiento o información adicional..."
+                rows="4"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="acciones-formulario">
+            <button
+              type="button"
+              class="btn-secundario"
+              (click)="cerrarFormularioAnimal()"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="btn-principal"
+              [disabled]="formAnimal.invalid"
+            >
+              {{ modoEdicion ? 'Guardar cambios' : 'Registrar animal' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    }
+
+    <div class="tarjeta-listado">
+
+      <div class="barra-filtros">
+        <div class="campo busqueda">
+          <label for="buscarAnimal">Buscar animal</label>
+<input
+  id="buscarAnimal"
+  type="search"
+  [(ngModel)]="busquedaAnimal"
+  (ngModelChange)="buscarAnimales()"
+  placeholder="Buscar por nombre..."
+>
+        </div>
+
+        <div class="campo">
+          <label for="filtroEspecie">Especie</label>
+          <select
+  id="filtroEspecie"
+  [(ngModel)]="filtroEspecie"
+  (ngModelChange)="reiniciarPaginaAnimales()"
+>
+            <option value="">Todas las especies</option>
+            @for (especie of especies; track especie.idEspecie) {
+              <option [value]="especie.idEspecie">
+                {{ especie.nombre }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtroCondicion">Condición</label>
+          <select
+  id="filtroCondicion"
+  [(ngModel)]="filtroCondicion"
+  (ngModelChange)="reiniciarPaginaAnimales()"
+>
+            <option value="">Todas</option>
+            <option value="Buena">Buena</option>
+            <option value="Regular">Regular</option>
+            <option value="Mala">Mala</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="resumen-listado">
+        <div>
+          <h3>Registro de animales</h3>
+          <p>{{ totalAnimalesBackend }} resultados encontrados</p>
+        </div>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table class="tabla-admin">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Especie</th>
+              <th>Raza</th>
+              <th>Sexo</th>
+              <th>Edad</th>
+              <th>Condición</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (animal of animalesFiltrados; track animal.idAnimal) {
+              <tr>
+                <td class="nombre-animal">{{ animal.nombre }}</td>
+                <td>
+                  {{ especies.find(e => e.idEspecie === animal.idEspecie)?.nombre || '—' }}
+                </td>
+                <td>{{ animal.idRaza ?? '—' }}</td>
+                <td>{{ animal.sexo || '—' }}</td>
+                <td>{{ animal.edadAproximada ?? '—' }}</td>
+                <td>
+                  <span class="estado-animal"
+                    [class.estado-bueno]="animal.condicion === 'Buena'"
+                    [class.estado-regular]="animal.condicion === 'Regular'"
+                    [class.estado-malo]="animal.condicion === 'Mala'">
+                    {{ animal.condicion }}
+                  </span>
+                </td>
+                <td>
+                  <div class="acciones-tabla">
+                    <button
+                      class="btn-editar"
+                      (click)="editarAnimal(animal)"
+                      type="button"
+                    >
+                      Editar
+                    </button>
+
+                    <button
+                      class="btn-eliminar"
+                      (click)="eliminarAnimal(animal)"
+                      type="button"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="tabla-vacia">
+                  No se encontraron animales.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+@if (totalPaginasAnimales > 1) {
+  <div class="paginacion">
+    <button
+      type="button"
+      (click)="cambiarPaginaAnimales(paginaAnimales - 1)"
+      [disabled]="paginaAnimales === 1 || cargandoAnimales"
+    >
+      Anterior
+    </button>
+
+    <span>
+      Página {{ paginaAnimales }} de {{ totalPaginasAnimales }}
+    </span>
+
+    <button
+      type="button"
+      (click)="cambiarPaginaAnimales(paginaAnimales + 1)"
+      [disabled]="paginaAnimales >= totalPaginasAnimales || cargandoAnimales"
+    >
+      Siguiente
+    </button>
+  </div>
+}
+
+    </div>
+  </section>
+}
+
+@else if (moduloActivo === 'Adopciones') {
+  <section class="modulo-contenido">
+
+    <div class="encabezado-modulo">
+      <div>
+        <h2>Solicitudes de adopción</h2>
+        <p>Administra y revisa las solicitudes de adopción recibidas.</p>
+      </div>
+    </div>
+
+    <div class="filtros-adopciones">
+      <button
+        [class.activo]="filtroSolicitud === 'TODAS'"
+        (click)="filtrarSolicitudes('TODAS')">
+        Todas
+      </button>
+
+      <button
+        [class.activo]="filtroSolicitud === 'PENDIENTE'"
+        (click)="filtrarSolicitudes('PENDIENTE')">
+        Pendientes
+      </button>
+
+      <button
+        [class.activo]="filtroSolicitud === 'APROBADA'"
+        (click)="filtrarSolicitudes('APROBADA')">
+        Aprobadas
+      </button>
+
+      <button
+        [class.activo]="filtroSolicitud === 'RECHAZADA'"
+        (click)="filtrarSolicitudes('RECHAZADA')">
+        Rechazadas
+      </button>
+    </div>
+
+    <div class="busqueda-adopciones">
+      <input
+        type="text"
+        [(ngModel)]="busquedaSolicitud"
+        (ngModelChange)="buscarSolicitudesAdopcion()"
+        placeholder="Buscar por solicitante, animal o ID de solicitud...">
+    </div>
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Solicitante</th>
+            <th>Animal</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (cargandoAdopciones) {
+            <tr>
+              <td colspan="5" class="sin-registros">
+                Cargando solicitudes...
+              </td>
+            </tr>
+          } @else {
+            @for (solicitud of solicitudesFiltradas; track solicitud.idSolicitud) {
+              <tr>
+                <td>
+                  <strong>{{ solicitud.nombreUsuario?.trim() || 'Usuario no disponible' }}</strong>
+                  <small>ID: {{ solicitud.idUsuario }}</small>
+                </td>
+
+                <td>{{ solicitud.nombreAnimal || 'Animal no disponible' }}</td>
+
+                <td>{{ solicitud.fechaSolicitud | date:'dd/MM/yyyy' }}</td>
+
+                <td>
+                  <span class="estado-solicitud"
+                    [class.pendiente]="solicitud.estadoSolicitud === 'PENDIENTE'"
+                    [class.aprobada]="solicitud.estadoSolicitud === 'APROBADA'"
+                    [class.rechazada]="solicitud.estadoSolicitud === 'RECHAZADA'">
+                    {{ solicitud.estadoSolicitud }}
+                  </span>
+                </td>
+
+                <td class="acciones-solicitud">
+                  <button class="btn-detalles"
+                    (click)="verSolicitud(solicitud)">
+                    Ver detalles
+                  </button>
+
+                  @if (solicitud.estadoSolicitud === 'PENDIENTE') {
+                    <button class="btn-aprobar"
+                      (click)="cambiarEstadoSolicitud(solicitud, 'APROBADA')">
+                      Aprobar
+                    </button>
+
+                    <button class="btn-rechazar"
+                      (click)="cambiarEstadoSolicitud(solicitud, 'RECHAZADA')">
+                      Rechazar
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="sin-registros">
+                  No hay solicitudes para mostrar.
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacion">
+      <span>
+        {{ totalAdopcionesBackend }} solicitudes encontradas
+      </span>
+
+      <div>
+        <button
+          (click)="cambiarPaginaAdopciones(paginaAdopciones - 2)"
+          [disabled]="paginaAdopciones <= 1 || cargandoAdopciones">
+          Anterior
+        </button>
+
+        <span>
+          Página {{ totalPaginasAdopciones === 0 ? 0 : paginaAdopciones }}
+          de {{ totalPaginasAdopciones }}
+        </span>
+
+        <button
+          (click)="cambiarPaginaAdopciones(paginaAdopciones)"
+          [disabled]="paginaAdopciones >= totalPaginasAdopciones || cargandoAdopciones">
+          Siguiente
+        </button>
+      </div>
+    </div>
+
+    @if (solicitudSeleccionada) {
+      <div class="modal-fondo" (click)="cerrarSolicitud()">
+        <div class="modal-solicitud" (click)="$event.stopPropagation()">
+
+          <div class="modal-encabezado">
+            <div>
+              <h3>Detalle de solicitud</h3>
+              <p>Solicitud #{{ solicitudSeleccionada.idSolicitud }}</p>
+            </div>
+
+            <button class="btn-cerrar" (click)="cerrarSolicitud()">×</button>
+          </div>
+
+          <div class="detalle-solicitud">
+            <p>
+              <strong>Solicitante:</strong>
+              {{ solicitudSeleccionada.nombreUsuario?.trim() || 'Usuario no disponible' }}
+            </p>
+
+            <p>
+              <strong>Animal:</strong>
+              {{ solicitudSeleccionada.nombreAnimal || 'Animal no disponible' }}
+            </p>
+
+            <p><strong>Dirección:</strong> {{ solicitudSeleccionada.direccion }}</p>
+
+            <p>
+              <strong>¿Tiene otros animales?</strong>
+              {{ solicitudSeleccionada.tieneAnimales ? 'Sí' : 'No' }}
+            </p>
+
+            <p>
+              <strong>¿Cuáles?</strong>
+              {{ solicitudSeleccionada.tipoAnimales || 'No especificado' }}
+            </p>
+
+            <p>
+              <strong>¿Puede cubrir los gastos?</strong>
+              {{ solicitudSeleccionada.puedeCubrirGastos ? 'Sí' : 'No' }}
+            </p>
+
+            <p><strong>Motivo de adopción:</strong></p>
+            <p class="motivo-solicitud">{{ solicitudSeleccionada.motivo }}</p>
+          </div>
+
+        </div>
+      </div>
+    }
+
+  </section>
+}
+
+
+@else if (moduloActivo === 'Reportes') {
+  <section class="seccion-modulo modulo-reportes">
+
+    <div class="encabezado-modulo">
+      <div>
+        <span class="etiqueta-seccion">SEGUIMIENTO Y ATENCIÓN</span>
+        <h2>Reportes ciudadanos</h2>
+        <p>Consulta los reportes recibidos y supervisa su seguimiento.</p>
+      </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="resumen-reportes">
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">📋</span>
+        <div>
+          <p>Total de reportes</p>
+          <strong>{{ reportes.length }}</strong>
+        </div>
+      </article>
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">🕒</span>
+        <div>
+          <p>Pendientes</p>
+          <strong>
+            {{ reportesPendientes }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">🔎</span>
+        <div>
+          <p>En revisión</p>
+          <strong>
+            {{ reportesEnRevision }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">✓</span>
+        <div>
+          <p>Atendidos</p>
+          <strong>
+            {{ reportesAtendidos }}
+          </strong>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- LISTADO -->
+    <div class="tarjeta-listado">
+
+      <div class="encabezado-listado-reportes">
+        <div>
+          <h3>Registro de reportes</h3>
+          <p>Consulta y filtra los reportes registrados en la plataforma.</p>
+        </div>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="filtros-reportes">
+
+        <div class="campo busqueda">
+          <label for="buscarReporte">Buscar reporte</label>
+          <input
+            id="buscarReporte"
+            type="search"
+            [(ngModel)]="busquedaReporte"
+            (ngModelChange)="buscarReportes()"
+            placeholder="ID, animal, especie o ubicación..."
+          >
+        </div>
+
+        <div class="campo">
+          <label for="filtroEstadoReporte">Estado del reporte</label>
+          <select
+            id="filtroEstadoReporte"
+            [(ngModel)]="filtroReporteEstado"
+            (ngModelChange)="reiniciarPaginaReportes()"
+          >
+            <option value="TODOS">Todos los estados</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="EN_REVISION">En revisión</option>
+            <option value="ATENDIDO">Atendido</option>
+            <option value="CERRADO">Cerrado</option>
+            <option value="RECHAZADO">Rechazado</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtroCondicionReporte">Condición del animal</label>
+          <select
+            id="filtroCondicionReporte"
+            [(ngModel)]="filtroReporteCondicion"
+            (ngModelChange)="reiniciarPaginaReportes()"
+          >
+            <option value="TODAS">Todas las condiciones</option>
+            <option value="BUENA">Buena</option>
+            <option value="REGULAR">Regular</option>
+            <option value="MALA">Mala</option>
+            <option value="GRAVE">Grave</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- RESULTADOS -->
+      <div class="resumen-listado">
+        <div>
+          <h3>Reportes registrados</h3>
+          <p>
+            {{ reportesFiltrados.length }} resultados encontrados
+          </p>
+        </div>
+      </div>
+
+      <!-- TABLA -->
+      <div class="tabla-contenedor">
+        <table class="tabla-admin tabla-reportes">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Animal</th>
+              <th>Especie</th>
+              <th>Condición</th>
+              <th>Ubicación</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (reporte of reportesPaginados; track reporte.idReporte) {
+              <tr>
+                <td class="id-reporte">#{{ reporte.idReporte }}</td>
+
+                <td class="nombre-animal">
+                  {{ reporte.nombreAnimal || 'Sin nombre' }}
+                </td>
+
+                <td>{{ reporte.especie || 'No especificada' }}</td>
+
+                <td>
+                  <span
+                    class="condicion-reporte"
+                    [class.condicion-buena]="reporte.condicion?.toUpperCase() === 'BUENA'"
+                    [class.condicion-regular]="reporte.condicion?.toUpperCase() === 'REGULAR'"
+                    [class.condicion-mala]="reporte.condicion?.toUpperCase() === 'MALA'"
+                    [class.condicion-grave]="reporte.condicion?.toUpperCase() === 'GRAVE'"
+                  >
+                    {{ reporte.condicion || 'Sin especificar' }}
+                  </span>
+                </td>
+
+                <td>
+                  <strong>{{ reporte.municipio || 'Sin municipio' }}</strong>
+                  <small>{{ reporte.colonia || 'Sin colonia' }}</small>
+                </td>
+
+                <td>
+                  {{ reporte.fechaReporte | date:'dd/MM/yyyy' }}
+                </td>
+
+                <td>
+                  <span
+                    class="estado-reporte"
+                    [class.reporte-pendiente]="reporte.estadoReporte === 'PENDIENTE'"
+                    [class.reporte-revision]="reporte.estadoReporte === 'EN_REVISION'"
+                    [class.reporte-atendido]="reporte.estadoReporte === 'ATENDIDO'"
+                    [class.reporte-cerrado]="reporte.estadoReporte === 'CERRADO'"
+                    [class.reporte-rechazado]="reporte.estadoReporte === 'RECHAZADO'"
+                  >
+                    {{ reporte.estadoReporte?.replace('_', ' ') || 'SIN ESTADO' }}
+                  </span>
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="btn-detalles"
+                    (click)="verReporte(reporte)"
+                  >
+                    Ver detalles
+                  </button>
+                  
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="sin-registros">
+                  No se encontraron reportes con esos filtros.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINACIÓN -->
+      @if (reportesFiltrados.length > 0) {
+        <div class="paginacion-reportes">
+
+          <span>
+            Página {{ paginaReportes }} de {{ totalPaginasReportes }}
+          </span>
+
+          <div class="acciones-paginacion">
+            <button
+              type="button"
+              class="btn-pagina"
+              [disabled]="paginaReportes === 1"
+              (click)="cambiarPaginaReportes(paginaReportes - 1)"
+            >
+              ← Anterior
+            </button>
+
+            <button
+              type="button"
+              class="btn-pagina"
+              [disabled]="paginaReportes === totalPaginasReportes"
+              (click)="cambiarPaginaReportes(paginaReportes + 1)"
+            >
+              Siguiente →
+            </button>
+          </div>
+
+        </div>
+      }
+
+    </div>
+
+    <!-- MODAL DE DETALLES -->
+    @if (reporteSeleccionado) {
+      <div class="modal-fondo" (click)="cerrarReporte()">
+
+        <div
+          class="modal-solicitud modal-reporte"
+          (click)="$event.stopPropagation()"
+        >
+
+          <div class="modal-encabezado">
+            <div>
+              <span class="etiqueta-seccion">INFORMACIÓN DEL REPORTE</span>
+              <h3>Reporte #{{ reporteSeleccionado.idReporte }}</h3>
+              <p>Consulta los datos y detalles del caso.</p>
+            </div>
+
+            <button
+              type="button"
+              class="btn-cerrar"
+              (click)="cerrarReporte()"
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="detalle-solicitud">
+
+            <div class="detalle-bloque">
+              <h4>Información del animal</h4>
+
+              <p>
+                <strong>Nombre:</strong>
+                {{ reporteSeleccionado.nombreAnimal || 'Sin nombre' }}
+              </p>
+
+              <p>
+                <strong>Especie:</strong>
+                {{ reporteSeleccionado.especie || 'No especificada' }}
+              </p>
+
+              <p>
+                <strong>Condición:</strong>
+                {{ reporteSeleccionado.condicion || 'No especificada' }}
+              </p>
+            </div>
+
+            <div class="detalle-bloque">
+              <h4>Descripción del reporte</h4>
+
+              <p class="descripcion-reporte">
+                {{ reporteSeleccionado.descripcion || 'Sin descripción.' }}
+              </p>
+            </div>
+
+            <div class="detalle-bloque">
+              <h4>Ubicación</h4>
+
+              <p>
+                <strong>Estado:</strong>
+                {{ reporteSeleccionado.estado || 'No especificado' }}
+              </p>
+
+              <p>
+                <strong>Municipio:</strong>
+                {{ reporteSeleccionado.municipio || 'No especificado' }}
+              </p>
+
+              <p>
+                <strong>Colonia:</strong>
+                {{ reporteSeleccionado.colonia || 'No especificada' }}
+              </p>
+
+              <p>
+                <strong>Calle:</strong>
+                {{ reporteSeleccionado.calle || 'No especificada' }}
+              </p>
+
+              <p>
+                <strong>Referencia:</strong>
+                {{ reporteSeleccionado.referencia || 'Sin referencia' }}
+              </p>
+            </div>
+
+<div class="detalle-bloque">
+  <h4>Registro y seguimiento</h4>
+
+  <p>
+    <strong>Fecha:</strong>
+    {{ reporteSeleccionado.fechaReporte | date:'dd/MM/yyyy' }}
+  </p>
+
+  <p>
+    <strong>Hora:</strong>
+    {{ reporteSeleccionado.horaReporte || 'No especificada' }}
+  </p>
+
+  <p>
+    <strong>ID de usuario:</strong>
+    {{ reporteSeleccionado.idUsuario ?? 'No disponible' }}
+  </p>
+
+  <p>
+    <strong>Estado actual:</strong>
+    <span class="estado-reporte"
+      [class.reporte-pendiente]="reporteSeleccionado.estadoReporte === 'PENDIENTE'"
+      [class.reporte-revision]="reporteSeleccionado.estadoReporte === 'EN_REVISION'"
+      [class.reporte-atendido]="reporteSeleccionado.estadoReporte === 'ATENDIDO'"
+      [class.reporte-cerrado]="reporteSeleccionado.estadoReporte === 'CERRADO'"
+      [class.reporte-rechazado]="reporteSeleccionado.estadoReporte === 'RECHAZADO'"
+    >
+      {{ reporteSeleccionado.estadoReporte?.replace('_', ' ') }}
+    </span>
+  </p>
+
+  <hr>
+
+  <label for="nuevoEstadoReporte">
+    <strong>Cambiar estado del reporte</strong>
+  </label>
+
+  <select
+    id="nuevoEstadoReporte"
+    [(ngModel)]="estadoReporteNuevo"
+  >
+    <option value="PENDIENTE">Pendiente</option>
+    <option value="EN_REVISION">En revisión</option>
+    <option value="ATENDIDO">Atendido</option>
+    <option value="CERRADO">Cerrado</option>
+    <option value="RECHAZADO">Rechazado</option>
+  </select>
+
+  <button
+    type="button"
+    class="btn-guardar-estado"
+    (click)="guardarEstadoReporte()"
+    [disabled]="actualizandoEstadoReporte"
+  >
+    {{ actualizandoEstadoReporte ? 'Guardando...' : 'Guardar estado' }}
+  </button>
+</div>
+
+          </div>
+
+          <div class="acciones-modal-reporte">
+            <button
+              type="button"
+              class="btn-secundario"
+              (click)="cerrarReporte()"
+            >
+              Cerrar
+            </button>
+          </div>
+
+        </div>
+      </div>
+    }
+
+  </section>
+}
+
+@else if (moduloActivo === 'Solicitudes ARCO') {
+  <section class="seccion-modulo modulo-arco">
+
+    <div class="encabezado-modulo">
+      <div>
+        <span class="etiqueta-seccion">PROTECCIÓN DE DATOS PERSONALES</span>
+        <h2>Solicitudes ARCO</h2>
+        <p>Consulta, revisa y da respuesta a las solicitudes de derechos ARCO.</p>
+      </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="resumen-reportes">
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">📋</span>
+        <div>
+          <p>Total de solicitudes</p>
+          <strong>{{ solicitudesArco.length }}</strong>
+        </div>
+      </article>
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">🕒</span>
+        <div>
+          <p>Pendientes</p>
+          <strong>{{ solicitudesArcoPendientes }}</strong>
+        </div>
+      </article>
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">🔎</span>
+        <div>
+          <p>En revisión</p>
+          <strong>{{ solicitudesArcoEnRevision }}</strong>
+        </div>
+      </article>
+
+      <article class="tarjeta-resumen">
+        <span class="resumen-icono">✓</span>
+        <div>
+          <p>Atendidas</p>
+          <strong>{{ solicitudesArcoAtendidas }}</strong>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- LISTADO -->
+    <div class="tarjeta-listado">
+
+      <div class="encabezado-listado-reportes">
+        <div>
+          <h3>Registro de solicitudes</h3>
+          <p>Consulta las solicitudes presentadas por los usuarios.</p>
+        </div>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="filtros-reportes">
+
+        <div class="campo busqueda">
+          <label for="buscarArco">Buscar solicitud</label>
+          <input
+            id="buscarArco"
+            type="search"
+            [(ngModel)]="busquedaArco"
+            (ngModelChange)="buscarSolicitudesArco()"
+            placeholder="ID, usuario o descripción..."
+          >
+        </div>
+
+        <div class="campo">
+          <label for="filtroEstadoArco">Estado</label>
+          <select
+            id="filtroEstadoArco"
+            [(ngModel)]="filtroArcoEstado"
+            (ngModelChange)="reiniciarPaginaArco()"
+          >
+            <option value="TODOS">Todos los estados</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="EN_REVISION">En revisión</option>
+            <option value="ATENDIDA">Atendida</option>
+            <option value="RECHAZADA">Rechazada</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtroDerechoArco">Derecho</label>
+          <select
+            id="filtroDerechoArco"
+            [(ngModel)]="filtroArcoDerecho"
+            (ngModelChange)="reiniciarPaginaArco()"
+          >
+            <option value="TODOS">Todos los derechos</option>
+            <option value="ACCESO">Acceso</option>
+            <option value="RECTIFICACION">Rectificación</option>
+            <option value="CANCELACION">Cancelación</option>
+            <option value="OPOSICION">Oposición</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- RESULTADOS -->
+      <div class="resumen-listado">
+        <div>
+          <h3>Solicitudes registradas</h3>
+          <p>{{ totalSolicitudesArcoBackend }} resultados encontrados</p>
+        </div>
+      </div>
+
+      <!-- TABLA -->
+      <div class="tabla-contenedor">
+        <table class="tabla-admin tabla-reportes">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Solicitante</th>
+              <th>Derecho</th>
+              <th>Fecha de solicitud</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (solicitud of solicitudesArcoPaginadas; track solicitud.idSolicitudArco) {
+              <tr>
+
+                <td class="id-reporte">
+                  #{{ solicitud.idSolicitudArco }}
+                </td>
+
+                <td>
+                  <strong>{{ obtenerNombreUsuario(solicitud.idUsuario) }}</strong>
+                  <small>ID: {{ solicitud.idUsuario }}</small>
+                </td>
+
+                <td>
+                  {{ solicitud.derecho?.replace('_', ' ') }}
+                </td>
+
+                <td>
+                  {{ solicitud.fechaSolicitud | date:'dd/MM/yyyy' }}
+                </td>
+
+                <td>
+                  <span
+                    class="estado-reporte"
+                    [class.reporte-pendiente]="solicitud.estado === 'PENDIENTE'"
+                    [class.reporte-revision]="solicitud.estado === 'EN_REVISION'"
+                    [class.reporte-atendido]="solicitud.estado === 'ATENDIDA'"
+                    [class.reporte-rechazado]="solicitud.estado === 'RECHAZADA'"
+                  >
+                    {{ solicitud.estado?.replace('_', ' ') }}
+                  </span>
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="btn-detalles"
+                    (click)="verSolicitudArco(solicitud)"
+                  >
+                    Ver detalles
+                  </button>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="sin-registros">
+                  No se encontraron solicitudes ARCO.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINACIÓN -->
+      @if (solicitudesArcoFiltradas.length > 0) {
+        <div class="paginacion-reportes">
+
+          <span>
+            Página {{ paginaArco }} de {{ totalPaginasArco }}
+          </span>
+
+          <div class="acciones-paginacion">
+            <button
+              type="button"
+              class="btn-pagina"
+              [disabled]="paginaArco === 1"
+              (click)="cambiarPaginaArco(paginaArco - 1)"
+            >
+              ← Anterior
+            </button>
+
+            <button
+              type="button"
+              class="btn-pagina"
+              [disabled]="paginaArco === totalPaginasArco"
+              (click)="cambiarPaginaArco(paginaArco + 1)"
+            >
+              Siguiente →
+            </button>
+          </div>
+
+        </div>
+      }
+
+    </div>
+
+    <!-- MODAL DE DETALLES -->
+    @if (solicitudArcoSeleccionada) {
+      <div class="modal-fondo" (click)="cerrarSolicitudArco()">
+
+        <div
+          class="modal-solicitud modal-reporte modal-arco-detalle"
+          (click)="$event.stopPropagation()"
+        >
+
+          <div class="modal-encabezado">
+            <div>
+              <span class="etiqueta-seccion">PROTECCIÓN DE DATOS</span>
+              <h3>Solicitud ARCO #{{ solicitudArcoSeleccionada.idSolicitudArco }}</h3>
+              <p>Consulta y gestiona la solicitud del usuario.</p>
+            </div>
+
+            <button
+              type="button"
+              class="btn-cerrar"
+              (click)="cerrarSolicitudArco()"
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="detalle-solicitud">
+
+            <div class="detalle-bloque">
+              <h4>Información del solicitante</h4>
+
+              <p>
+                <strong>Nombre:</strong>
+                {{ obtenerNombreUsuario(solicitudArcoSeleccionada.idUsuario) }}
+              </p>
+
+              <p>
+                <strong>ID de usuario:</strong>
+                {{ solicitudArcoSeleccionada.idUsuario }}
+              </p>
+
+              <p>
+                <strong>Fecha de solicitud:</strong>
+                {{ solicitudArcoSeleccionada.fechaSolicitud | date:'dd/MM/yyyy HH:mm' }}
+              </p>
+            </div>
+
+            <div class="detalle-bloque">
+              <h4>Información de la solicitud</h4>
+
+              <p>
+                <strong>Derecho solicitado:</strong>
+                {{ solicitudArcoSeleccionada.derecho?.replace('_', ' ') }}
+              </p>
+
+              <p>
+                <strong>Descripción:</strong>
+              </p>
+
+              <p class="descripcion-reporte">
+                {{ solicitudArcoSeleccionada.descripcion }}
+              </p>
+            </div>
+
+            <div class="detalle-bloque">
+              <h4>Seguimiento administrativo</h4>
+
+              <p>
+                <strong>Estado actual:</strong>
+                <span class="estado-reporte"
+                  [class.reporte-pendiente]="solicitudArcoSeleccionada.estado === 'PENDIENTE'"
+                  [class.reporte-revision]="solicitudArcoSeleccionada.estado === 'EN_REVISION'"
+                  [class.reporte-atendido]="solicitudArcoSeleccionada.estado === 'ATENDIDA'"
+                  [class.reporte-rechazado]="solicitudArcoSeleccionada.estado === 'RECHAZADA'"
+                >
+                  {{ solicitudArcoSeleccionada.estado?.replace('_', ' ') }}
+                </span>
+              </p>
+
+              @if (solicitudArcoSeleccionada.fechaRespuesta) {
+                <p>
+                  <strong>Fecha de respuesta:</strong>
+                  {{ solicitudArcoSeleccionada.fechaRespuesta | date:'dd/MM/yyyy HH:mm' }}
+                </p>
+              }
+
+              <hr>
+
+              <label for="nuevoEstadoArco">
+                <strong>Actualizar estado</strong>
+              </label>
+
+              <select
+                id="nuevoEstadoArco"
+                [(ngModel)]="estadoArcoNuevo"
+              >
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="EN_REVISION">En revisión</option>
+                <option value="ATENDIDA">Atendida</option>
+                <option value="RECHAZADA">Rechazada</option>
+              </select>
+
+              <label for="respuestaArcoNueva">
+                <strong>Respuesta administrativa</strong>
+              </label>
+
+              <textarea
+                id="respuestaArcoNueva"
+                [(ngModel)]="respuestaArcoNueva"
+                rows="5"
+                maxlength="2000"
+                placeholder="Escribe aquí la respuesta para el usuario..."
+              ></textarea>
+
+              <small>
+                {{ respuestaArcoNueva.length }} / 2000 caracteres
+              </small>
+
+              <button
+                type="button"
+                class="btn-guardar-estado"
+                (click)="guardarRespuestaArco()"
+                [disabled]="actualizandoSolicitudArco"
+              >
+                {{ actualizandoSolicitudArco ? 'Guardando...' : 'Guardar cambios' }}
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="acciones-modal-reporte">
+            <button
+              type="button"
+              class="btn-secundario"
+              (click)="cerrarSolicitudArco()"
+            >
+              Cerrar
+            </button>
+          </div>
+
+        </div>
+      </div>
+    }
+
+  </section>
+}
+
+
+    <!-- MÓDULOS -->
+    @else {
+
+      <section class="module-section">
+
+        <div class="section-heading">
+          <div>
+            <span class="welcome-tag">GESTIÓN ADMINISTRATIVA</span>
+            <h2>{{ moduloActivo }}</h2>
+            <p>
+              Administra y consulta la información de
+              {{ moduloActivo.toLowerCase() }}.
+            </p>
+          </div>
+        </div>
+
+        <div class="module-placeholder">
+          <div class="placeholder-icon">🐾</div>
+          <h3>{{ moduloActivo }}</h3>
+          <p>
+            Este módulo está preparado para integrar sus
+            funcionalidades y conectarse con el backend.
+          </p>
+        </div>
+
+      </section>
+
+    }
+
+  </main>
+
+
+
+</div>

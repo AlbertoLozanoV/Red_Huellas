@@ -7,7 +7,7 @@ import { Persona } from '../persona';
 import { persona } from '../models/persona';
 
 @Component({
-  imports: [Encabezado, Seccion1, Seccion2, Ejemplo],
+  imports: [Encabezado, Seccion1, Seccion2],
   selector: 'app-inicio',
   styleUrl: './inicio.css',
   templateUrl: './inicio.html',

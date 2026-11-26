@@ -1,3 +1,4 @@
+
 import {
   AfterViewInit,
   ChangeDetectorRef,
@@ -12,8 +13,16 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 import { Auth } from '../../services/auth';
-import { crearCuentaInterfaz } from '../../models/crearCuentaInterfaz';
 import { ReporteService } from '../../services/reporte_services';
+
+interface SesionUsuario {
+  idUsuario: number;
+  idPersona: number;
+  idRol: number;
+  nombre: string;
+  apellido: string;
+  correo: string;
+}
 
 @Component({
   selector: 'app-form2',
@@ -33,7 +42,7 @@ export class Form2 implements AfterViewInit {
   map!: google.maps.Map;
   marker!: google.maps.Marker;
 
-  usuario: crearCuentaInterfaz | null = null;
+usuario: SesionUsuario | null = null;
 
   reportante = {
     nombre: '',
@@ -43,12 +52,12 @@ export class Form2 implements AfterViewInit {
   };
 
   animal = {
-  tipo: '',
-  descripcion: '',
-  condicion: '',
-  fecha: '',
-  hora: ''
-};
+    tipo: '',
+    descripcion: '',
+    condicion: '',
+    fecha: '',
+    hora: ''
+  };
 
   ubicacion = {
     estado: '',
@@ -62,8 +71,7 @@ export class Form2 implements AfterViewInit {
 
   ngOnInit(): void {
 
-
-    this.usuario = this.auth.obtenerSesion();
+this.usuario = this.auth.obtenerSesion() as SesionUsuario | null;
 
     if (this.usuario) {
       this.reportante.nombre = this.usuario.nombre;
@@ -73,7 +81,6 @@ export class Form2 implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-
 
     if (!isPlatformBrowser(this.platformId)) {
       return;
@@ -99,7 +106,6 @@ export class Form2 implements AfterViewInit {
       title: 'Selecciona la ubicación'
     });
 
-
     this.map.addListener(
       'click',
       (evento: google.maps.MapMouseEvent) => {
@@ -117,7 +123,6 @@ export class Form2 implements AfterViewInit {
       }
     );
 
-
     this.marker.addListener('dragend', () => {
 
       const posicion = this.marker.getPosition();
@@ -131,7 +136,6 @@ export class Form2 implements AfterViewInit {
         posicion.lng()
       );
     });
-
 
     this.obtenerDireccion(
       centroInicial.lat,
@@ -172,7 +176,6 @@ export class Form2 implements AfterViewInit {
           return;
         }
 
-
         this.ubicacion.calle =
           direccion.road ||
           direccion.pedestrian ||
@@ -185,7 +188,6 @@ export class Form2 implements AfterViewInit {
           direccion.quarter ||
           '';
 
-
         this.ubicacion.municipio =
           direccion.city ||
           direccion.town ||
@@ -196,7 +198,6 @@ export class Form2 implements AfterViewInit {
         this.ubicacion.estado =
           direccion.state ||
           '';
-
 
         this.cdr.detectChanges();
 
@@ -216,57 +217,65 @@ export class Form2 implements AfterViewInit {
     });
   }
 
-enviarReporte(): void {
-  if (!this.usuario) {
-    alert('Debes iniciar sesión para realizar un reporte.');
-    this.router.navigate(['/formulario-login']);
-    return;
-  }
+  enviarReporte(): void {
 
-  const reporte = {
-    animal: this.animal.tipo,
-    descripcion: this.animal.descripcion,
-    condicion: this.animal.condicion,
-    fecha: this.animal.fecha,
-    hora: this.animal.hora,
-
-    estado: this.ubicacion.estado,
-    municipio: this.ubicacion.municipio,
-    colonia: this.ubicacion.colonia,
-    calle: this.ubicacion.calle,
-    referencia: this.ubicacion.referencia,
-    latitud: this.ubicacion.latitud,
-    longitud: this.ubicacion.longitud,
-
-    nombre: this.reportante.nombre,
-    apellido: this.reportante.apellido,
-    correo: this.reportante.correo,
-    telefono: this.reportante.telefono
-  };
-
-  console.log('Enviando reporte a la API:', reporte);
-
-  this.reporteService.crearReporte(reporte).subscribe({
-    next: (respuesta) => {
-      console.log('Respuesta de la API:', respuesta);
-
-      alert(
-        '¡Reporte enviado correctamente!\n\n' +
-        'Gracias por ayudarnos a cuidar a los animales.'
-      );
-
-      this.router.navigate(['/']);
-    },
-    error: (error) => {
-      console.error('Error al enviar el reporte:', error);
-
-      alert(
-        'No se pudo enviar el reporte al servidor. ' +
-        'Inténtalo nuevamente.'
-      );
+    if (!this.usuario) {
+      alert('Debes iniciar sesión para realizar un reporte.');
+      this.router.navigate(['/formulario-login']);
+      return;
     }
-  });
-}
+
+    const reporte = {
+
+      idUsuario: this.usuario.idUsuario,
+
+      animal: this.animal.tipo,
+      descripcion: this.animal.descripcion,
+      condicion: this.animal.condicion,
+      fecha: this.animal.fecha,
+      hora: this.animal.hora,
+
+      estado: this.ubicacion.estado,
+      municipio: this.ubicacion.municipio,
+      colonia: this.ubicacion.colonia,
+      calle: this.ubicacion.calle,
+      referencia: this.ubicacion.referencia,
+      latitud: this.ubicacion.latitud,
+      longitud: this.ubicacion.longitud,
+
+      nombre: this.reportante.nombre,
+      apellido: this.reportante.apellido,
+      correo: this.reportante.correo,
+      telefono: this.reportante.telefono
+    };
+
+    console.log('Enviando reporte a la API:', reporte);
+
+    this.reporteService.crearReporte(reporte).subscribe({
+
+      next: (respuesta) => {
+
+        console.log('Respuesta de la API:', respuesta);
+
+        alert(
+          '¡Reporte enviado correctamente!\n\n' +
+          'Gracias por ayudarnos a cuidar a los animales.'
+        );
+
+        this.router.navigate(['/']);
+      },
+
+      error: (error) => {
+
+        console.error('Error al enviar el reporte:', error);
+
+        alert(
+          'No se pudo enviar el reporte al servidor. ' +
+          'Inténtalo nuevamente.'
+        );
+      }
+    });
+  }
 
   borrarFormulario(): void {
 

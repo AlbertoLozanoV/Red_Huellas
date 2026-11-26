@@ -1,3 +1,4 @@
+
 <header class="header">
 
   <div class="header__brand">
@@ -22,13 +23,55 @@
         HOLA, {{ usuario.nombre.toUpperCase() }}
       </span>
 
+      <div class="account-menu">
+
+        <button
+          type="button"
+          class="btn-nav btn-account"
+          (click)="menuAbierto = !menuAbierto"
+          [attr.aria-expanded]="menuAbierto">
+
+          MI CUENTA
+          <span class="account-arrow">
+            {{ menuAbierto ? '▲' : '▼' }}
+          </span>
+
+        </button>
+
+        @if (menuAbierto) {
+          <div class="account-dropdown">
+
+            <a
+              routerLink="/cuenta/cambiar-password"
+              (click)="menuAbierto = false">
+              <span></span>
+              Cambiar contraseña
+            </a>
+
+            <a
+              routerLink="/cuenta/aviso-privacidad"
+              (click)="menuAbierto = false">
+              <span></span>
+              Aviso de privacidad
+            </a>
+
+            <a
+              routerLink="/cuenta/solicitudes-arco"
+              (click)="menuAbierto = false">
+              <span></span>
+              Mis solicitudes ARCO
+            </a>
+
+          </div>
+        }
+
+      </div>
+
       <button
         type="button"
         class="btn-nav btn-logout"
         (click)="cerrarSesion()">
-
         CERRAR SESIÓN
-
       </button>
 
     } @else {
@@ -38,5 +81,6 @@
       </a>
 
     }
+
   </nav>
 </header>

@@ -1,7 +1,7 @@
+
 import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { crearCuentaInterfaz } from '../../models/crearCuentaInterfaz';
-import { Auth } from '../../services/auth';
 import { UsuarioService } from '../../services/usuario_service';
 
 @Component({
@@ -23,11 +23,10 @@ export class FormCrearCuenta {
     contraseñaConfirm: ''
   };
 
-constructor(
-  private router: Router,
-  private auth: Auth,
-  private usuarioService: UsuarioService
-) {}
+  constructor(
+    private router: Router,
+    private usuarioService: UsuarioService
+  ) {}
 
   onSubmit(
     event: Event,
@@ -39,7 +38,6 @@ constructor(
   ) {
 
     event.preventDefault();
-
 
     if (
       !nombre.trim() ||
@@ -61,43 +59,56 @@ constructor(
     };
 
     if (this.usuario.contraseña !== this.usuario.contraseñaConfirm) {
-      alert('Las contraseñas no coinciden');
+      alert('Las contraseñas no coinciden.');
+      return;
+    }
+
+    if (contraseña.length < 8) {
+      alert('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
 
     this.cargando = true;
 
+    const usuarioApi = {
+      nombre: this.usuario.nombre,
+      apellido: this.usuario.apellido,
+      correo: this.usuario.correo,
+      password: this.usuario.contraseña
+    };
 
-const registrado = this.auth.registrarUsuario(this.usuario);
+    this.usuarioService.registrarUsuario(usuarioApi).subscribe({
 
-if (!registrado) {
-  this.cargando = false;
-  alert('Ya existe una cuenta registrada con ese correo.');
-  return;
-}
+      next: (respuesta) => {
 
-const usuarioApi = {
-  nombre: this.usuario.nombre,
-  apellido: this.usuario.apellido,
-  correo: this.usuario.correo,
-  password: this.usuario.contraseña
-};
+        console.log('Usuario registrado correctamente:', respuesta);
 
-this.usuarioService.registrarUsuario(usuarioApi).subscribe({
-  next: (respuesta) => {
-    console.log('Usuario registrado en la API:', respuesta);
+        alert(respuesta.mensaje || 'Usuario registrado correctamente.');
 
-    setTimeout(() => {
-      this.cargando = false;
-      this.router.navigate(['/formulario-login']);
-    }, 1000);
-  },
-  error: (error) => {
-    console.error('Error al registrar en la API:', error);
-    this.cargando = false;
-    alert('El usuario se guardó localmente, pero hubo un error al conectar con la API.');
-  }
-});
+        this.cargando = false;
+        this.router.navigate(['/formulario-login']);
+
+      },
+
+      error: (error) => {
+
+        console.error('Error al registrar usuario:', error);
+
+        this.cargando = false;
+
+        if (error.status === 409) {
+          alert('Ya existe una cuenta registrada con ese correo.');
+        } 
+        else if (error.status === 400) {
+          alert(error.error?.detail || error.error?.message || 'Los datos enviados no son válidos.');
+        } 
+        else {
+          alert('No se pudo completar el registro. Verifica que el servidor esté funcionando e intenta nuevamente.');
+        }
+
+      }
+
+    });
 
   }
 }

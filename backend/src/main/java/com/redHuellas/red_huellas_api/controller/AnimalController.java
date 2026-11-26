@@ -4,6 +4,7 @@ package com.redHuellas.red_huellas_api.controller;
 import com.redHuellas.red_huellas_api.entity.Animal;
 import com.redHuellas.red_huellas_api.repository.AnimalRepository;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,11 +18,18 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.bind.annotation.RequestParam;
+
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/animales")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "https://reddehuellas.serveousercontent.com")
 public class AnimalController {
 
     private final AnimalRepository animalRepository;
@@ -30,13 +38,42 @@ public class AnimalController {
         this.animalRepository = animalRepository;
     }
 
-   
     @GetMapping
     public List<Animal> obtenerAnimales() {
         return animalRepository.findAll();
     }
 
-    
+
+@GetMapping("/admin")
+public Page<Animal> obtenerAnimalesAdmin(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(required = false) Integer especie,
+        @RequestParam(required = false) String condicion,
+        @RequestParam(required = false) String busqueda) {
+
+    String condicionFiltro = (condicion == null || condicion.isBlank())
+            ? null
+            : condicion.trim();
+
+    String busquedaFiltro = (busqueda == null || busqueda.isBlank())
+            ? null
+            : busqueda.trim();
+
+    int pagina = Math.max(page, 0);
+    int tamano = Math.min(Math.max(size, 1), 50);
+
+    Pageable pageable = PageRequest.of(pagina, tamano);
+
+    return animalRepository.buscarAnimalesAdmin(
+            especie,
+            condicionFiltro,
+            busquedaFiltro,
+            pageable
+    );
+}
+
+
     @GetMapping("/{id}")
     public Animal obtenerAnimalPorId(@PathVariable Integer id) {
         return animalRepository.findById(id)
@@ -46,7 +83,6 @@ public class AnimalController {
                 ));
     }
 
-    
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Animal crearAnimal(@RequestBody Animal animal) {
@@ -56,7 +92,6 @@ public class AnimalController {
         return animalRepository.save(animal);
     }
 
-  
     @PutMapping("/{id}")
     public Animal actualizarAnimal(
             @PathVariable Integer id,
@@ -79,7 +114,6 @@ public class AnimalController {
         return animalRepository.save(animal);
     }
 
- 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminarAnimal(@PathVariable Integer id) {
@@ -91,6 +125,13 @@ public class AnimalController {
             );
         }
 
-        animalRepository.deleteById(id);
+        try {
+            animalRepository.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No se puede eliminar este animal porque tiene solicitudes de adopción relacionadas."
+            );
+        }
     }
 }

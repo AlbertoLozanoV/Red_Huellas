@@ -1,0 +1,227 @@
+
+<div class="pagina-arco">
+  <div class="arco-contenedor">
+
+    <header class="arco-encabezado">
+      <div>
+        <span class="etiqueta">MI CUENTA</span>
+        <h1>Solicitudes ARCO</h1>
+        <p>
+          Ejerce tus derechos sobre tus datos personales y consulta
+          el seguimiento de tus solicitudes.
+        </p>
+      </div>
+    </header>
+    <button class="btn-regresar" type="button" (click)="regresar()">
+  ← Regresar
+</button>
+
+    @if (mensaje) {
+      <div
+        class="mensaje"
+        [class.mensaje-exito]="tipoMensaje === 'exito'"
+        [class.mensaje-error]="tipoMensaje === 'error'">
+        {{ mensaje }}
+      </div>
+    }
+
+    <section class="arco-panel formulario-panel">
+      <div class="panel-encabezado">
+        <div>
+          <span class="numero-seccion">01</span>
+          <h2>Nueva solicitud</h2>
+        </div>
+        <span class="texto-secundario">Formulario ARCO</span>
+      </div>
+
+      <form (ngSubmit)="crearSolicitud()">
+
+        <div class="campo">
+          <label for="derecho">¿Qué derecho deseas ejercer?</label>
+
+          <select
+            id="derecho"
+            name="derecho"
+            [(ngModel)]="derecho"
+            required>
+
+            <option value="ACCESO">Acceso</option>
+            <option value="RECTIFICACION">Rectificación</option>
+            <option value="CANCELACION">Cancelación</option>
+            <option value="OPOSICION">Oposición</option>
+          </select>
+
+          <div class="ayuda-derecho">
+            @if (derecho === 'ACCESO') {
+              <p>Solicita conocer qué datos personales tenemos sobre ti y cómo los utilizamos.</p>
+            }
+            @if (derecho === 'RECTIFICACION') {
+              <p>Solicita corregir o actualizar tus datos personales cuando sean incorrectos o estén incompletos.</p>
+            }
+            @if (derecho === 'CANCELACION') {
+              <p>Solicita la eliminación de tus datos personales cuando resulte procedente.</p>
+            }
+            @if (derecho === 'OPOSICION') {
+              <p>Solicita que dejemos de utilizar tus datos personales para determinadas finalidades cuando corresponda.</p>
+            }
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="descripcion">Descripción de tu solicitud</label>
+
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            [(ngModel)]="descripcion"
+            placeholder="Explica qué información deseas consultar, corregir o qué solicitud necesitas realizar..."
+            maxlength="1000"
+            rows="6"
+            required>
+          </textarea>
+
+          <div class="contador">
+            {{ descripcion.length }} / 1000 caracteres
+          </div>
+        </div>
+
+        <div class="nota-formulario">
+          <span class="icono-info">i</span>
+          <p>
+            Proporciona información clara para facilitar la revisión
+            y atención de tu solicitud.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-enviar"
+          [disabled]="enviando || !descripcion.trim()">
+
+          @if (enviando) {
+            REGISTRANDO...
+          } @else {
+            ENVIAR SOLICITUD
+          }
+        </button>
+
+      </form>
+    </section>
+
+    <section class="arco-panel historial-panel">
+
+      <div class="panel-encabezado">
+        <div>
+          <span class="numero-seccion">02</span>
+          <h2>Mis solicitudes</h2>
+        </div>
+
+        <button
+          type="button"
+          class="btn-actualizar"
+          (click)="cargarSolicitudes()"
+          [disabled]="cargando">
+          ↻ ACTUALIZAR
+        </button>
+      </div>
+
+      @if (cargando) {
+        <div class="estado-vacio">
+          <div class="loader"></div>
+          <p>Cargando tus solicitudes...</p>
+        </div>
+      } @else if (solicitudes.length === 0) {
+        <div class="estado-vacio">
+          <div class="icono-vacio">◎</div>
+          <h3>Aún no tienes solicitudes</h3>
+          <p>
+            Cuando registres una solicitud ARCO, aparecerá aquí
+            para que puedas consultar su seguimiento.
+          </p>
+        </div>
+      } @else {
+
+        <div class="lista-solicitudes">
+
+          @for (solicitud of solicitudes; track solicitud.idSolicitudArco) {
+            <article class="solicitud-card">
+
+              <div class="solicitud-superior">
+                <div>
+                  <span class="solicitud-id">
+                    SOLICITUD #{{ solicitud.idSolicitudArco }}
+                  </span>
+
+                  <h3>{{ obtenerNombreDerecho(solicitud.derecho) }}</h3>
+                </div>
+
+                <span
+                  class="estado"
+                  [class.estado-pendiente]="solicitud.estado === 'PENDIENTE'"
+                  [class.estado-revision]="solicitud.estado === 'EN_REVISION'"
+                  [class.estado-atendida]="solicitud.estado === 'ATENDIDA'"
+                  [class.estado-rechazada]="solicitud.estado === 'RECHAZADA'">
+                  {{ obtenerNombreEstado(solicitud.estado || '') }}
+                </span>
+              </div>
+
+              <div class="fecha-solicitud">
+                Registrada:
+                {{ solicitud.fechaSolicitud
+                  ? (solicitud.fechaSolicitud | date:'dd/MM/yyyy HH:mm')
+                  : 'Fecha no disponible' }}
+              </div>
+
+              <div class="descripcion-solicitud">
+                <span>Tu solicitud</span>
+                <p>{{ solicitud.descripcion }}</p>
+              </div>
+
+              @if (solicitud.respuesta) {
+                <div class="respuesta-solicitud">
+                  <span>RESPUESTA DE RED DE HUELLAS</span>
+                  <p>{{ solicitud.respuesta }}</p>
+
+                  @if (solicitud.fechaRespuesta) {
+                    <small>
+                      Respondida el:
+                      {{ solicitud.fechaRespuesta | date:'dd/MM/yyyy HH:mm' }}
+                    </small>
+                  }
+                </div>
+              }
+
+              @if (solicitud.estado === 'PENDIENTE') {
+                <div class="acciones-solicitud">
+                  <button
+                    type="button"
+                    class="btn-eliminar"
+                    [disabled]="eliminandoId === solicitud.idSolicitudArco"
+                    (click)="eliminarSolicitud(solicitud.idSolicitudArco!)">
+
+                    @if (eliminandoId === solicitud.idSolicitudArco) {
+                      ELIMINANDO...
+                    } @else {
+                      ELIMINAR SOLICITUD
+                    }
+                  </button>
+                </div>
+              }
+
+            </article>
+          }
+
+        </div>
+      }
+
+    </section>
+
+    <footer class="arco-footer">
+      <p>
+        Tus datos personales son importantes.
+        En Red de Huellas nos comprometemos a tratarlos con responsabilidad.
+      </p>
+    </footer>
+
+  </div>
+</div>

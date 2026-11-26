@@ -102,7 +102,7 @@ export class Auth {
     return localStorage.getItem(this.claveSesion) !== null;
   }
 
-  obtenerSesion(): crearCuentaInterfaz | null {
+    obtenerSesion(): any | null {
 
     if (!isPlatformBrowser(this.platformId)) {
       return null;
@@ -203,4 +203,30 @@ export class Auth {
       a => a.toLowerCase() === animal.toLowerCase()
     );
   }
+  
+  establecerSesion(usuario: {
+  idUsuario: number;
+  idPersona: number;
+  idRol: number;
+  nombre: string;
+  apellido: string;
+  correo: string;
+}): void {
+
+  if (!isPlatformBrowser(this.platformId)) {
+    return;
+  }
+
+  const sesion = {
+    ...usuario
+  };
+
+  localStorage.setItem(
+    this.claveSesion,
+    JSON.stringify(sesion)
+  );
+
+  this.sesionActiva.set(true);
+}
+
 }
